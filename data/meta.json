@@ -1,0 +1,206 @@
+{
+  "generated_at_utc": "2026-12-01T00:49:13Z",
+  "total_models": 700,
+  "verified_models": 402,
+  "flagged_models": 1,
+  "provisional_models": 298,
+  "csv_conventions": {
+    "encoding": "utf-8",
+    "line_ending": "LF",
+    "booleans": [
+      "true",
+      "false"
+    ],
+    "null_representation": ""
+  },
+  "columns": {
+    "rank": {
+      "type": "integer",
+      "desc": "Global rank (1 = best)"
+    },
+    "id": {
+      "type": "string",
+      "desc": "Canonical version-preserving slug"
+    },
+    "name": {
+      "type": "string",
+      "desc": "Display name"
+    },
+    "organization": {
+      "type": "string",
+      "desc": "Model creator organization"
+    },
+    "region": {
+      "type": "string",
+      "desc": "ISO 3166-1 alpha-2 country/region code"
+    },
+    "provider": {
+      "type": "string",
+      "desc": "Primary API router, direct host, or weight availability"
+    },
+    "open_weights": {
+      "type": "boolean",
+      "desc": "Whether model weights are publicly downloadable"
+    },
+    "verified": {
+      "type": "boolean",
+      "desc": "Passed minimum Tier-1 cross-axis verification quorum"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "flagged",
+        "provisional"
+      ]
+    },
+    "release_date": {
+      "type": "date",
+      "format": "YYYY-MM-DD"
+    },
+    "score_overall": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ]
+    },
+    "score_coding": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ]
+    },
+    "score_reasoning": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ]
+    },
+    "score_agentic": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ]
+    },
+    "score_alignment": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ]
+    },
+    "score_context": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ],
+      "desc": "2026-calibrated context + output decode score (256k~50, 1M~85)"
+    },
+    "score_capabilities": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ],
+      "desc": "Tools, structured JSON, thinking, omni-modal & long-decode readiness"
+    },
+    "score_value": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ],
+      "desc": "Cost-efficiency surplus vs market curve"
+    },
+    "score_trust": {
+      "type": "number",
+      "range": [
+        0,
+        100
+      ],
+      "desc": "Tier-1 coverage minus benchmaxxing divergence penalty"
+    },
+    "context_tokens": {
+      "type": "integer",
+      "unit": "tokens"
+    },
+    "max_output_tokens": {
+      "type": "integer",
+      "unit": "tokens"
+    },
+    "thinking": {
+      "type": "boolean",
+      "desc": "Supports controllable/adaptive reasoning"
+    },
+    "vision": {
+      "type": "boolean",
+      "desc": "Supports image/document input"
+    },
+    "audio": {
+      "type": "boolean",
+      "desc": "Supports native audio input"
+    },
+    "video": {
+      "type": "boolean",
+      "desc": "Supports native video input"
+    },
+    "tools": {
+      "type": "boolean",
+      "desc": "Supports function/tool calling"
+    },
+    "structured_output": {
+      "type": "boolean",
+      "desc": "Supports JSON schema / structured outputs"
+    },
+    "params_total_b": {
+      "type": "number",
+      "unit": "billions"
+    },
+    "params_active_b": {
+      "type": "number",
+      "unit": "billions"
+    },
+    "price_input_1m": {
+      "type": "number",
+      "unit": "USD per 1M input tokens"
+    },
+    "price_output_1m": {
+      "type": "number",
+      "unit": "USD per 1M output tokens"
+    },
+    "price_blended_1m": {
+      "type": "number",
+      "unit": "USD per 1M tokens (75/25 input/output)"
+    },
+    "arena_elo": {
+      "type": "number",
+      "desc": "LMArena style-controlled overall Bradley-Terry rating"
+    },
+    "tier1_evals": {
+      "type": "integer",
+      "desc": "Count of independent contamination-controlled evaluations"
+    },
+    "axes_covered": {
+      "type": "integer",
+      "range": [
+        0,
+        4
+      ]
+    },
+    "benchmaxx_z_gap": {
+      "type": "number",
+      "desc": "Mean residual z-score of static/self-reported vs Tier-1 scores"
+    },
+    "openrouter_id": {
+      "type": "string"
+    },
+    "hf_id": {
+      "type": "string"
+    }
+  }
+}
