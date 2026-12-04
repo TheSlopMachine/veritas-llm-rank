@@ -57,6 +57,14 @@ LMARENA_VISION_SC_PARQUET_URL = (
     "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/"
     "resolve/main/vision_style_control/latest-00000-of-00001.parquet"
 )
+LMARENA_WEBDEV_PARQUET_URL = (
+    "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/"
+    "resolve/main/webdev/latest-00000-of-00001.parquet"
+)
+LMARENA_AGENT_PARQUET_URL = (
+    "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/"
+    "resolve/main/agent/latest-00000-of-00001.parquet"
+)
 LIVEBENCH_HOME_URL = "https://livebench.ai/"
 AIDER_POLYGLOT_YML_URL = (
     "https://raw.githubusercontent.com/Aider-AI/aider/main/"
@@ -86,20 +94,20 @@ CAPABILITY_MODIFIER_BETA = 0.22   # Bounded z-score shift for tools/context/mult
 BENCHMAXX_PENALTY_GAMMA = 0.55
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "VeritasRank/1.4 (Open Research Pipeline)"})
+SESSION.headers.update({"User-Agent": "VeritasRank/1.5 (Open Research Pipeline)"})
 
 
 # ---------------------------------------------------------------------------
 # Region, Organization & Provider Governance
 # ---------------------------------------------------------------------------
 GATEWAY_PROVIDERS = {
-    "302ai", "abacus", "adzuki", "aihubmix", "anonrouter", "anyapi",
-    "clarifai", "cloudflare-ai-gateway", "commandcode", "concentrate",
-    "doubleword", "edenai", "empiriolabs", "frogbot", "helicone",
-    "impossibl", "inference", "jiekou", "kilo", "llmgateway",
-    "llmgateway-providers", "meganova", "merge-gateway", "model-oracle-ai",
-    "modelscope", "nano-gpt", "ofox", "openrouter", "orcarouter",
-    "pioneer", "poe", "qihang-ai", "qvac", "requesty", "vercel", "zenmux",
+    "302ai", "abacus", "adzuki", "aihubmix", "aimlapi", "anonrouter", "anyapi",
+    "auriko", "clarifai", "cloudflare-ai-gateway", "commandcode", "concentrate",
+    "doubleword", "edenai", "empiriolabs", "frogbot", "helicone", "impossibl",
+    "inference", "jiekou", "kenari", "kilo", "llmgateway", "llmgateway-providers",
+    "meganova", "merge-gateway", "model-oracle-ai", "modelscope", "nano-gpt",
+    "ofox", "openrouter", "orcarouter", "pioneer", "poe", "qihang-ai", "qvac",
+    "requesty", "submodel", "vercel", "zenmux",
 }
 
 FIRST_PARTY_OR_CLOUD_PRIORITY = [
@@ -108,8 +116,8 @@ FIRST_PARTY_OR_CLOUD_PRIORITY = [
     "deepseek", "mistral", "xai", "alibaba", "alibaba-cn", "dashscope", "zhipu",
     "moonshot", "cohere", "volcengine", "inception", "arcee", "poolside",
     "together", "fireworks", "deepinfra", "baseten", "groq", "cerebras",
-    "siliconflow", "novita-ai", "crusoe", "cloudflare-workers-ai", "ollama-cloud",
-    "huggingface",
+    "digitalocean", "siliconflow", "novita-ai", "crusoe",
+    "cloudflare-workers-ai", "ollama-cloud", "huggingface",
 ]
 
 COUNTRY_TO_ISO = {
@@ -326,14 +334,15 @@ def infer_org_from_name(raw_name: str) -> str:
         ("minimax", "MiniMax"), ("mimo", "Xiaomi"), ("step-", "StepFun"),
         ("step ", "StepFun"), ("phi-", "Microsoft"), ("wizardlm", "Microsoft"),
         ("command", "Cohere"), ("c4ai-", "Cohere"), ("aya-", "Cohere"),
-        ("nova", "Amazon"), ("ernie", "Baidu"), ("seed", "ByteDance"),
-        ("doubao", "ByteDance"), ("dola-seed", "ByteDance"), ("hunyuan", "Tencent"),
-        ("hy3", "Tencent"), ("hy4", "Tencent"), ("olmo", "AllenAI"),
-        ("molmo", "AllenAI"), ("nemotron", "NVIDIA"), ("granite", "IBM"),
-        ("mercury", "Inception"), ("jamba", "AI21"), ("yi-", "01.AI"),
-        ("longcat", "Meituan"), ("ling-", "Ant Group"), ("ring-", "Ant Group"),
-        ("swe-1", "Cognition"), ("swe-2", "Cognition"), ("composer", "Cursor"),
-        ("solar", "Upstage"), ("beam-", "Reflection"), ("reka", "Reka"),
+        ("nova", "Amazon"), ("ergo", "Amazon"), ("ernie", "Baidu"),
+        ("seed", "ByteDance"), ("doubao", "ByteDance"), ("dola-seed", "ByteDance"),
+        ("hunyuan", "Tencent"), ("hy3", "Tencent"), ("hy4", "Tencent"),
+        ("olmo", "AllenAI"), ("molmo", "AllenAI"), ("nemotron", "NVIDIA"),
+        ("granite", "IBM"), ("mercury", "Inception"), ("jamba", "AI21"),
+        ("yi-", "01.AI"), ("longcat", "Meituan"), ("ling-", "Ant Group"),
+        ("ring-", "Ant Group"), ("swe-1", "Cognition"), ("swe-2", "Cognition"),
+        ("composer", "Cursor"), ("solar", "Upstage"), ("beam-", "Reflection"),
+        ("reka", "Reka"),
     ]
     for pref, org in inferred:
         if pref in low:
@@ -475,7 +484,6 @@ def split_model_and_variant(raw_name: str, strip_iso_dates: bool = False) -> Tup
 
     tokens = [t for t in s_clean.split("-") if t]
     tokens = [t for t in tokens if t not in {"preview", "latest", "chat", "api", "it"}]
-    # Unify trailing ".0" (e.g. mistral-large-4-0 -> mistral-large-4, claude-2-0 -> claude-2)
     if len(tokens) >= 2 and tokens[-1] == "0" and tokens[-2].isdigit():
         tokens.pop()
     canonical = "-".join(tokens) if tokens else s.lower()
@@ -492,6 +500,10 @@ def resolve_canonical(raw_name: str, registry: Dict[str, ModelMetadata]) -> Tupl
     c_nodate, _ = split_model_and_variant(raw_name, strip_iso_dates=True)
 
     candidates = [c_exact, c_nodate]
+    # Unify explicit 1.0 suffixes (e.g. "Muse Wonder 1.0" -> "muse-wonder") without touching .1 models
+    if re.search(r"[-_\s]1[.\-]0(?=$|[-_\s])", raw_name):
+        candidates.append(re.sub(r"-1$", "", c_nodate))
+
     c_noprov = re.sub(r"-(?:together|fireworks|alibaba|nebius|novita|deepinfra)$", "", c_nodate)
     candidates.append(c_noprov)
     candidates.append(re.sub(r"-(?:1-)?0$", "", c_noprov))
@@ -881,10 +893,12 @@ def ingest_lmarena(
     observations: List[Observation],
     arena_scores: Dict[str, Dict[str, float]],
 ) -> None:
-    log.info("Fetching LMArena Style-Controlled Parquet dataset...")
+    log.info("Fetching LMArena Style-Controlled, WebDev & Agent Parquet datasets...")
     urls = [
         ("text_sc", LMARENA_TEXT_SC_PARQUET_URL),
         ("vision_sc", LMARENA_VISION_SC_PARQUET_URL),
+        ("webdev", LMARENA_WEBDEV_PARQUET_URL),
+        ("agent", LMARENA_AGENT_PARQUET_URL),
     ]
     total = 0
     for tag, url in urls:
@@ -904,17 +918,35 @@ def ingest_lmarena(
             "math": "reasoning",
             "coding": "coding",
         }
+        has_cat_col = "category" in df.columns
+        has_overall = has_cat_col and ("overall" in set(df["category"].astype(str).str.lower()))
+        has_votes = "vote_count" in df.columns and df["vote_count"].notna().any()
+
+        ratings_num = pd.to_numeric(df.get("rating"), errors="coerce").dropna() if "rating" in df.columns else pd.Series(dtype=float)
+        if ratings_num.empty:
+            continue
+
+        if tag in {"text_sc", "vision_sc"}:
+            center, scale = 1250.0, 173.7178
+        else:
+            center = float(ratings_num.median())
+            scale = max(float(ratings_num.std()), 1.0) * 1.15
+
         for _, row in df.iterrows():
-            cat = str(row.get("category") or "overall").lower()
+            cat = str(row.get("category") or "overall").lower() if has_cat_col else "overall"
             if tag == "text_sc" and cat not in cat_to_axis:
                 continue
-            if tag == "vision_sc" and cat != "overall":
+            if tag == "vision_sc" and has_overall and cat != "overall":
+                continue
+            if tag in {"webdev", "agent"} and has_overall and cat != "overall":
                 continue
 
             raw_m = str(row.get("model_name") or "").strip()
             rating = safe_float(row.get("rating"))
-            votes = safe_float(row.get("vote_count")) or 0.0
-            if not raw_m or rating is None or votes < 150:
+            votes = safe_float(row.get("vote_count")) if has_votes else None
+            if not raw_m or rating is None:
+                continue
+            if has_votes and votes is not None and votes < 100:
                 continue
 
             canon, variant = resolve_canonical(raw_m, registry)
@@ -928,12 +960,20 @@ def ingest_lmarena(
             if tag == "vision_sc":
                 meta.vision_in = True
 
-            prob = float(np.clip(expit((rating - 1250.0) / 173.7178), 0.005, 0.995))
+            prob = float(np.clip(expit((rating - center) / scale), 0.005, 0.995))
             lower = safe_float(row.get("rating_lower"))
             upper = safe_float(row.get("rating_upper"))
-            ci_half = ((upper - lower) / 2.0) if (lower is not None and upper is not None) else 15.0
+            ci_half = ((upper - lower) / 2.0) if (lower is not None and upper is not None) else None
 
-            axis = "alignment" if tag == "vision_sc" else cat_to_axis[cat]
+            if tag == "text_sc":
+                axis = cat_to_axis[cat]
+            elif tag == "vision_sc":
+                axis = "alignment"
+            elif tag == "webdev":
+                axis = "coding"
+            else:
+                axis = "agentic"
+
             observations.append(
                 Observation(
                     raw_model_name=raw_m,
@@ -945,16 +985,21 @@ def ingest_lmarena(
                     provenance_tier=1,
                     source_name="lmarena_sc",
                     obs_date=parse_date(row.get("leaderboard_publish_date")),
-                    stderr=ci_half / 173.7178,
+                    stderr=(ci_half / scale) if ci_half is not None else None,
                     is_static=False,
                 )
             )
             if tag == "text_sc" and cat == "overall":
+                v_num = votes or 0.0
                 prev = arena_scores.get(canon)
-                if prev is None or votes >= prev["votes"]:
-                    arena_scores[canon] = {"rating": rating, "votes": votes, "ci_half": ci_half}
+                if prev is None or v_num >= prev["votes"]:
+                    arena_scores[canon] = {
+                        "rating": rating,
+                        "votes": v_num,
+                        "ci_half": ci_half if ci_half is not None else 15.0,
+                    }
             total += 1
-    log.info("LMArena ingested %d style-controlled category observations.", total)
+    log.info("LMArena ingested %d leaderboard observations.", total)
 
 
 def _discover_livebench_release() -> Optional[str]:
@@ -1305,7 +1350,8 @@ def compute_temporal_weight(obs: Observation, registry: Dict[str, ModelMetadata]
 
 def compute_precision_weight(obs: Observation) -> float:
     if obs.source_name == "lmarena_sc" and obs.stderr and obs.stderr > 0:
-        return float(np.clip(0.02 / (obs.stderr ** 2), 1.0, 1.5))
+        cap = 2.4 if obs.benchmark_id == "lmarena:text_sc:overall" else 1.5
+        return float(np.clip(0.025 / (obs.stderr ** 2), 1.0, cap))
     if obs.stderr and obs.stderr > 0:
         return float(np.clip(0.015 / (obs.stderr ** 2), 0.80, 1.35))
     return 1.0
@@ -1636,7 +1682,7 @@ def build_rankings(
     t1_anchor_vals = list(t1_theta_map.values())
     t1_mu = float(np.mean(t1_anchor_vals)) if t1_anchor_vals else 0.0
     t1_sd = max(0.35, float(np.std(t1_anchor_vals))) if t1_anchor_vals else 1.0
-    hier_prior_map = {m: 0.70 * th for m, th in t1_theta_map.items()}
+    hier_prior_map = {m: 0.65 * th for m, th in t1_theta_map.items()}
 
     for axis in AXIS_WEIGHTS:
         ax_idx = [i for i, o in enumerate(combined_obs) if o.axis == axis]
@@ -1800,13 +1846,6 @@ def _fmt_clean_num(val: Any, decimals: int) -> str:
 
 
 def format_language_agnostic_csv(df: pd.DataFrame, filepath: str) -> None:
-    """
-    Exports a strictly language-agnostic RFC 4180 CSV:
-      - lowercase true/false booleans
-      - clean integers (no '.0')
-      - uniform LF line endings, UTF-8 without BOM
-      - empty string '' for nulls
-    """
     out = df.copy()
     for c in BOOL_COLS:
         if c in out.columns:
@@ -1962,7 +2001,7 @@ def main() -> None:
     preview_cols = [
         "rank", "name", "organization", "region", "status",
         "score_overall", "score_coding", "score_reasoning",
-        "score_context", "score_capabilities", "score_value",
+        "score_agentic", "score_alignment", "score_value",
     ]
     print("\nTop 15 Ranked LLMs:")
     print(ranked_df[preview_cols].head(15).to_string(index=False))
