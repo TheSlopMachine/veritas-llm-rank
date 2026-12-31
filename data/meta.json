@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-12-30T13:51:29Z",
-  "total_models": 736,
-  "verified_models": 417,
+  "generated_at_utc": "2026-12-31T14:03:57Z",
+  "total_models": 734,
+  "verified_models": 419,
   "flagged_models": 0,
-  "provisional_models": 319,
+  "provisional_models": 315,
   "csv_conventions": {
     "encoding": "utf-8",
     "line_ending": "LF",
